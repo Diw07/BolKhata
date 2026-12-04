@@ -1,0 +1,15 @@
+node_modules/
+dist/
+coverage/
+*.log
+.DS_Store
+.vscode/
+.idea/
+
+# Secrets: never commit a real .env
+.env
+.env.local
+.env.*.local
+
+# No lockfile is committed (Dockerfile uses `npm install` with exact pins)
+package-lock.json
