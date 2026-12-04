@@ -1,0 +1,331 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ------------------------------------------------------------------
+   Bahi-khata at night — design tokens
+   All text pairs meet WCAG AA on --ink / --surface:
+   paper ≈15:1, muted ≈6.0:1, neel ≈7.4:1, sindoor-tx ≈5.5:1, tulsi ≈7.5:1, amber ≈10:1.
+   --sindoor (4.4:1) is used only for rules, fills and large numerals.
+------------------------------------------------------------------- */
+:root {
+  --ink: #14110f;
+  --surface: #1b1714;
+  --tape: #201b17;
+  --rule: #2e2823;
+  --rule-strong: #3d352e;
+  --paper: #ede6d8;
+  --muted: #9a9083;
+  --neel: #8e9cf5;
+  --neel-deep: #3a4390;
+  --sindoor: #d9482b;
+  --sindoor-tx: #e8603f;
+  --tulsi: #7faf86;
+  --amber: #f2b84b;
+  --amber-tint: rgba(242, 184, 75, 0.1);
+  --t-feed: 260ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dock-h: 76px;
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    background: var(--ink);
+  }
+  body {
+    @apply bg-ink text-paper font-sans antialiased;
+    font-size: 17px;
+    line-height: 1.5;
+    min-height: 100dvh;
+    font-feature-settings: 'ss01' on;
+  }
+  /* Paper grain: inline SVG fractal noise at very low opacity, fixed behind everything. */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.045;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.93 0 0 0 0 0.9 0 0 0 0 0.85 0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+  #root {
+    position: relative;
+    z-index: 1;
+  }
+  :lang(hi),
+  .deva {
+    font-family: 'Noto Sans Devanagari', 'Hanken Grotesk', sans-serif;
+  }
+  ::selection {
+    background: var(--neel);
+    color: var(--ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--neel);
+    outline-offset: 2px;
+  }
+  button {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+@layer components {
+  /* Rupee figures, quantities, timestamps: tabular like a real ledger */
+  .num {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum' on, 'zero' on;
+  }
+  .serif {
+    font-family: 'Fraunces Variable', Georgia, serif;
+    font-optical-sizing: auto;
+  }
+
+  .eyebrow {
+    @apply text-[12px] uppercase tracking-[0.14em] text-muted;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  /* Ledger page: ruled lines + red margin line on the left */
+  .ledger-page {
+    position: relative;
+    background-color: var(--surface);
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 43px,
+      var(--rule) 43px,
+      var(--rule) 44px
+    );
+  }
+  .ledger-page::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 22px;
+    width: 1px;
+    background: var(--sindoor);
+    opacity: 0.85;
+  }
+  @media (min-width: 640px) {
+    .ledger-page::before {
+      left: 30px;
+    }
+  }
+
+  /* Double vertical rule between columns */
+  .double-rule-l {
+    border-left: 3px double var(--rule-strong);
+  }
+  .double-rule-r {
+    border-right: 3px double var(--rule-strong);
+  }
+
+  /* Hard 2px offset edge (no blur) */
+  .edge {
+    box-shadow: 2px 2px 0 0 var(--rule-strong);
+  }
+
+  /* Buttons */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 border border-rule-strong bg-surface px-3 text-[15px] text-paper transition-colors;
+    min-height: 44px;
+    border-radius: 2px;
+  }
+  .btn:hover {
+    border-color: var(--muted);
+  }
+  .btn:disabled {
+    @apply cursor-not-allowed opacity-40;
+  }
+  .btn-primary {
+    @apply border-neel bg-neel font-semibold text-ink;
+    box-shadow: 2px 2px 0 0 var(--neel-deep);
+  }
+  .btn-primary:hover {
+    background: #f0b12b;
+    border-color: #f0b12b;
+  }
+  .btn-primary:active {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0 0 var(--neel-deep);
+  }
+  .btn-ghost {
+    @apply border-transparent bg-transparent;
+  }
+  .btn-ghost:hover {
+    border-color: var(--rule-strong);
+  }
+
+  /* Rubber-stamp labels: bordered, uppercase mono, slightly rotated, never filled */
+  .stamp {
+    display: inline-block;
+    border: 1.5px solid currentColor;
+    border-radius: 2px;
+    padding: 0 6px;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 18px;
+    text-transform: uppercase;
+    transform: rotate(-1.5deg);
+    white-space: nowrap;
+    opacity: 0.95;
+  }
+  .stamp:nth-of-type(even) {
+    transform: rotate(1.2deg);
+  }
+  .stamp-lg {
+    font-size: 12px;
+    line-height: 20px;
+    padding: 0 7px;
+    border-width: 2px;
+    transform: rotate(-2deg);
+  }
+
+  /* Thermal receipt tape */
+  .receipt {
+    position: relative;
+    background: var(--tape);
+    border-left: 1px solid var(--rule);
+    border-right: 1px solid var(--rule);
+  }
+  .receipt::before {
+    /* torn zig-zag top edge */
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -8px;
+    height: 8px;
+    background: linear-gradient(-45deg, var(--tape) 4px, transparent 0) 0 4px,
+      linear-gradient(45deg, var(--tape) 4px, transparent 0) 0 4px;
+    background-size: 8px 8px;
+    background-repeat: repeat-x;
+  }
+  .receipt-sep {
+    border-top: 1px dashed #4a4038;
+  }
+  .receipt-feed {
+    animation: receipt-feed var(--t-feed) both;
+  }
+
+  /* Disambiguation: amber dashed outline + faint tint (never a solid fill) */
+  .amber-target {
+    outline: 2px dashed var(--amber);
+    outline-offset: -2px;
+    background-color: var(--amber-tint);
+    animation: amber-pulse 1.6s ease-in-out infinite;
+  }
+
+  /* Row flash after a change */
+  .touched {
+    animation: touched 1.4s ease-out;
+  }
+
+  /* Ruler tick bar */
+  .tick {
+    flex: 1 1 0;
+    min-width: 2px;
+    background: var(--rule-strong);
+  }
+  .tick-on {
+    background: var(--paper);
+  }
+  .tick-low {
+    background: var(--sindoor-tx);
+  }
+
+  /* Mic seal rings */
+  .seal-ring {
+    transform-origin: center;
+    transform-box: fill-box;
+  }
+  .seal-listening .seal-ring-a {
+    animation: seal-pulse 1.8s ease-out infinite;
+  }
+  .seal-listening .seal-ring-b {
+    animation: seal-pulse 1.8s ease-out 0.6s infinite;
+  }
+  .seal-listening .seal-ticks {
+    animation: seal-rotate 14s linear infinite;
+    transform-origin: center;
+    transform-box: fill-box;
+  }
+
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes receipt-feed {
+  from {
+    transform: translateY(-10px);
+    clip-path: inset(0 0 100% 0);
+    opacity: 0.4;
+  }
+  to {
+    transform: translateY(0);
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+  }
+}
+@keyframes amber-pulse {
+  0%,
+  100% {
+    background-color: rgba(242, 184, 75, 0.06);
+  }
+  50% {
+    background-color: rgba(242, 184, 75, 0.16);
+  }
+}
+@keyframes touched {
+  from {
+    background-color: rgba(142, 156, 245, 0.16);
+  }
+  to {
+    background-color: transparent;
+  }
+}
+@keyframes seal-pulse {
+  from {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(1.18);
+    opacity: 0;
+  }
+}
+@keyframes seal-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Honour reduced motion: no pulses, no feed, static ring instead */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .amber-target {
+    animation: none;
+    background-color: var(--amber-tint);
+  }
+  .seal-listening .seal-ring-a,
+  .seal-listening .seal-ring-b,
+  .seal-listening .seal-ticks {
+    animation: none;
+  }
+}
