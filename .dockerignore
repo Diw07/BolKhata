@@ -1,0 +1,14 @@
+node_modules
+dist
+coverage
+.git
+.gitignore
+.vscode
+.idea
+.DS_Store
+npm-debug.log*
+package-lock.json
+.env
+.env.*
+!.env.example
+*.zip

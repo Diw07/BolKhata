@@ -1,0 +1,13 @@
+services:
+  bolkhata:
+    build:
+      context: .
+      args:
+        # Optional and demo-only. Empty default means compose works without any .env file.
+        VITE_OPENAI_API_KEY: ${VITE_OPENAI_API_KEY:-}
+        VITE_STT_ENDPOINT: ${VITE_STT_ENDPOINT:-https://api.openai.com/v1/audio/transcriptions}
+    image: bolkhata:latest
+    container_name: bolkhata
+    ports:
+      - "3000:80"
+    restart: unless-stopped
